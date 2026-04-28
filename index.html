@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura Financiera Personal | Calculadora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f1e8;
+    --cream-dark: #ebe4d3;
+    --ink: #1a1f1c;
+    --ink-soft: #3a423d;
+    --forest: #1f3d2e;
+    --forest-light: #2d5440;
+    --gold: #c9a961;
+    --gold-dark: #a88a44;
+    --terracotta: #c5664a;
+    --olive: #8a8d4a;
+    --rust: #b54e2c;
+    --paper: #faf7ee;
+    --line: #d4cdb8;
+    --green-light: #e8efe3;
+    --green-good: #4a7a4a;
+    --yellow-light: #faf0d4;
+    --yellow-warn: #b8902a;
+    --red-light: #f5dcd2;
+    --red-bad: #a83e1f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(201, 169, 97, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(31, 61, 46, 0.04) 0%, transparent 50%);
+  }
+
+  /* Texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.05;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--forest);
+    font-weight: 300;
+  }
+
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    font-style: italic;
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 24px 0 0;
+    color: var(--gold);
+  }
+
+  .ornament-line {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-subtitle {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .section-number {
+    display: inline-block;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--gold-dark);
+    margin-right: 12px;
+    font-weight: 400;
+  }
+
+  /* Inputs section */
+  .inputs-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 40px;
+    margin-bottom: 48px;
+    box-shadow: 0 1px 3px rgba(26, 31, 28, 0.04), 0 8px 24px rgba(26, 31, 28, 0.03);
+    position: relative;
+  }
+
+  .inputs-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--forest) 0%, var(--gold) 50%, var(--terracotta) 100%);
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .input-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+
+  .input-group label .hint {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    font-style: italic;
+    color: var(--gold-dark);
+    font-family: 'Fraunces', serif;
+    font-size: 0.85rem;
+    margin-left: 4px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap .currency {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-soft);
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 14px 14px 14px 14px;
+    border: 1px solid var(--line);
+    background: var(--cream);
+    border-radius: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  /* Inputs con prefijo $ necesitan padding extra a la izquierda */
+  input[data-money="true"] {
+    padding-left: 30px;
+  }
+
+  input[type="number"]:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: var(--forest);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(31, 61, 46, 0.08);
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  /* Calculate button */
+  .calc-btn {
+    margin-top: 32px;
+    padding: 16px 40px;
+    background: var(--forest);
+    color: var(--cream);
+    border: none;
+    border-radius: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .calc-btn:hover {
+    background: var(--ink);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(26, 31, 28, 0.2);
+  }
+
+  .calc-btn:active { transform: translateY(0); }
+
+  /* Results area */
+  .results {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .results.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* Summary banner */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-bottom: 48px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .summary-item {
+    background: var(--paper);
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .summary-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .summary-value {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--forest);
+    letter-spacing: -0.01em;
+  }
+
+  .summary-value.warn { color: var(--rust); }
+
+  /* Account cards */
+  .accounts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 48px;
+  }
+
+  .account-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .account-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(26, 31, 28, 0.08);
+  }
+
+  .account-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--accent, var(--forest));
+  }
+
+  .account-card[data-type="operativa"] { --accent: var(--olive); }
+  .account-card[data-type="emergencia"] { --accent: var(--terracotta); }
+  .account-card[data-type="tributaria"] { --accent: var(--forest); }
+  .account-card[data-type="inversion"] { --accent: var(--gold-dark); }
+
+  .account-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .account-icon {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .account-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .account-purpose {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+  }
+
+  .target-amount {
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+
+  .target-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .target-value {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .target-detail {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+  }
+
+  .account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .account-form input {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    background: var(--cream);
+  }
+
+  .account-form input[data-money="true"] {
+    padding-left: 26px;
+  }
+
+  .account-form .input-wrap .currency {
+    font-size: 0.9rem;
+    left: 12px;
+  }
+
+  /* Status indicator */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 2px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status.empty {
+    background: rgba(0,0,0,0.03);
+    color: var(--ink-soft);
+  }
+  .status.empty .status-dot { background: var(--line); }
+
+  .status.good {
+    background: var(--green-light);
+    color: var(--green-good);
+  }
+  .status.good .status-dot { background: var(--green-good); box-shadow: 0 0 0 3px rgba(74, 122, 74, 0.15); }
+
+  .status.warn {
+    background: var(--yellow-light);
+    color: var(--yellow-warn);
+  }
+  .status.warn .status-dot { background: var(--yellow-warn); box-shadow: 0 0 0 3px rgba(184, 144, 42, 0.15); }
+
+  .status.bad {
+    background: var(--red-light);
+    color: var(--red-bad);
+  }
+  .status.bad .status-dot { background: var(--red-bad); box-shadow: 0 0 0 3px rgba(168, 62, 31, 0.15); }
+
+  .status.over {
+    background: var(--yellow-light);
+    color: var(--yellow-warn);
+  }
+  .status.over .status-dot { background: var(--gold-dark); box-shadow: 0 0 0 3px rgba(168, 138, 68, 0.15); }
+
+  /* Diagnostic */
+  .diagnostic {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-light) 100%);
+    color: var(--cream);
+    padding: 48px 40px;
+    border-radius: 4px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diagnostic::before {
+    content: '"';
+    position: absolute;
+    top: -40px;
+    right: 20px;
+    font-family: 'Fraunces', serif;
+    font-size: 14rem;
+    color: var(--gold);
+    opacity: 0.15;
+    line-height: 1;
+  }
+
+  .diagnostic-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .diagnostic-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 400;
+    margin-bottom: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .diagnostic-message {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(245, 241, 232, 0.9);
+    max-width: 720px;
+  }
+
+  .diagnostic-message ul {
+    list-style: none;
+    margin-top: 16px;
+  }
+
+  .diagnostic-message li {
+    padding-left: 24px;
+    position: relative;
+    margin-bottom: 8px;
+    font-size: 0.98rem;
+  }
+
+  .diagnostic-message li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* CTA */
+  .cta {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--terracotta) 0%, var(--gold) 50%, var(--forest) 100%);
+  }
+
+  .cta-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .cta h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 16px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .cta h2 em {
+    font-style: italic;
+    color: var(--forest);
+  }
+
+  .cta p {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    max-width: 580px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    padding: 18px 48px;
+    background: var(--ink);
+    color: var(--cream);
+    text-decoration: none;
+    border-radius: 2px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    transition: all 0.3s ease;
+  }
+
+  .cta-btn:hover {
+    background: var(--forest);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(31, 61, 46, 0.25);
+  }
+
+  .cta-disclaimer {
+    margin-top: 24px;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    line-height: 1.7;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results.visible > * {
+    animation: fadeInUp 0.6s ease backwards;
+  }
+
+  .results.visible > *:nth-child(1) { animation-delay: 0.1s; }
+  .results.visible > *:nth-child(2) { animation-delay: 0.2s; }
+  .results.visible > *:nth-child(3) { animation-delay: 0.3s; }
+  .results.visible > *:nth-child(4) { animation-delay: 0.4s; }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .container { padding: 24px 16px 60px; }
+    .inputs-card { padding: 28px 20px; }
+    .diagnostic, .cta { padding: 32px 24px; }
+    .summary-value { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Calculadora · Versión Colombia</div>
+    <h1>Tu arquitectura<br><em>financiera personal</em></h1>
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <span>✦</span>
+      <div class="ornament-line"></div>
+    </div>
+    <p class="subtitle" style="margin-top: 24px;">
+      Descubre cuánto dinero deberías tener en cada cuenta<br>según tus ingresos, gastos y metas.
+    </p>
+  </header>
+
+  <!-- INPUTS -->
+  <section>
+    <h2 class="section-title"><span class="section-number">i.</span>Tus números</h2>
+    <p class="section-subtitle">Todos los valores en pesos colombianos (COP). Tus datos no se guardan en ningún servidor.</p>
+
+    <div class="inputs-card">
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Ingreso mensual neto <span class="hint">después de impuestos</span></label>
+          <div class="input-wrap">
+            <span class="currency">$</span>
+            <input type="text" inputmode="numeric" id="ingreso" placeholder="0" data-money="true">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Gastos mensuales <span class="hint">arriendo, comida, etc.</span></label>
+          <div class="input-wrap">
+            <span class="currency">$</span>
+            <input type="text" inputmode="numeric" id="gastos" placeholder="0" data-money="true">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Edad</label>
+          <div class="input-wrap" style="padding-left: 0;">
+            <input type="number" id="edad" placeholder="30" min="18" max="80" style="padding-left: 14px;">
+          </div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calcular()">Calcular mi arquitectura financiera</button>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+
+    <!-- Summary -->
+    <div class="summary">
+      <div class="summary-item">
+        <div class="summary-label">Capacidad de ahorro</div>
+        <div class="summary-value" id="capacidadAhorro">$0</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Tasa de ahorro</div>
+        <div class="summary-value" id="tasaAhorro">0%</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Total objetivo en cuentas</div>
+        <div class="summary-value" id="totalObjetivo">$0</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Total que tienes hoy</div>
+        <div class="summary-value" id="totalActual">$0</div>
+      </div>
+    </div>
+
+    <!-- Accounts -->
+    <section>
+      <h2 class="section-title"><span class="section-number">ii.</span>Tus cuatro cuentas clave</h2>
+      <p class="section-subtitle">Cada cuenta tiene un propósito específico. Registra dónde la tienes y cuánto hay actualmente.</p>
+
+      <div class="accounts-grid">
+
+        <!-- 1. OPERATIVA -->
+        <div class="account-card" data-type="operativa">
+          <div class="account-header">
+            <div>
+              <div class="account-icon">i.</div>
+              <div class="account-name">Cuenta operativa</div>
+            </div>
+          </div>
+          <div class="account-purpose">Día a día: arriendo, servicios, mercado</div>
+
+          <div class="target-amount">
+            <div class="target-label">Deberías tener</div>
+            <div class="target-value" id="objOperativa">$0</div>
+            <div class="target-detail">1 a 2 meses de gastos</div>
+          </div>
+
+          <div class="account-form">
+            <input type="text" placeholder="¿En qué entidad la tienes?" id="entidadOperativa">
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="text" inputmode="numeric" placeholder="Saldo actual" id="saldoOperativa" data-money="true">
+            </div>
+          </div>
+
+          <div class="status empty" id="statusOperativa">
+            <span class="status-dot"></span>
+            <span class="status-text">Ingresa tu saldo</span>
+          </div>
+        </div>
+
+        <!-- 2. EMERGENCIA -->
+        <div class="account-card" data-type="emergencia">
+          <div class="account-header">
+            <div>
+              <div class="account-icon">ii.</div>
+              <div class="account-name">Fondo de emergencia</div>
+            </div>
+          </div>
+          <div class="account-purpose">Cuenta de alto rendimiento: imprevistos serios</div>
+
+          <div class="target-amount">
+            <div class="target-label">Deberías tener</div>
+            <div class="target-value" id="objEmergencia">$0</div>
+            <div class="target-detail">3 a 6 meses de gastos</div>
+          </div>
+
+          <div class="account-form">
+            <input type="text" placeholder="¿En qué entidad o FIC?" id="entidadEmergencia">
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="text" inputmode="numeric" placeholder="Saldo actual" id="saldoEmergencia" data-money="true">
+            </div>
+          </div>
+
+          <div class="status empty" id="statusEmergencia">
+            <span class="status-dot"></span>
+            <span class="status-text">Ingresa tu saldo</span>
+          </div>
+        </div>
+
+        <!-- 3. TRIBUTARIA -->
+        <div class="account-card" data-type="tributaria">
+          <div class="account-header">
+            <div>
+              <div class="account-icon">iii.</div>
+              <div class="account-name">Pensión voluntaria + AFC</div>
+            </div>
+          </div>
+          <div class="account-purpose">Beneficio tributario: aportes deducibles de renta</div>
+
+          <div class="target-amount">
+            <div class="target-label">Aporte mensual sugerido</div>
+            <div class="target-value" id="objTributaria">$0</div>
+            <div class="target-detail">hasta 30% del ingreso (tope UVT)</div>
+          </div>
+
+          <div class="account-form">
+            <input type="text" placeholder="Fondo o entidad" id="entidadTributaria">
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="text" inputmode="numeric" placeholder="Aporte mensual actual" id="saldoTributaria" data-money="true">
+            </div>
+          </div>
+
+          <div class="status empty" id="statusTributaria">
+            <span class="status-dot"></span>
+            <span class="status-text">Ingresa tu aporte mensual</span>
+          </div>
+        </div>
+
+        <!-- 4. INVERSIÓN -->
+        <div class="account-card" data-type="inversion">
+          <div class="account-header">
+            <div>
+              <div class="account-icon">iv.</div>
+              <div class="account-name">Cuenta de inversión</div>
+            </div>
+          </div>
+          <div class="account-purpose">Largo plazo: acciones, ETFs, TES, fondos</div>
+
+          <div class="target-amount">
+            <div class="target-label">Aporte mensual sugerido</div>
+            <div class="target-value" id="objInversion">$0</div>
+            <div class="target-detail">capital sobrante después de lo anterior</div>
+          </div>
+
+          <div class="account-form">
+            <input type="text" placeholder="Bróker o plataforma" id="entidadInversion">
+            <div class="input-wrap">
+              <span class="currency">$</span>
+              <input type="text" inputmode="numeric" placeholder="Capital invertido total" id="saldoInversion" data-money="true">
+            </div>
+          </div>
+
+          <div class="status empty" id="statusInversion">
+            <span class="status-dot"></span>
+            <span class="status-text">Ingresa tu capital</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Diagnostic -->
+    <section class="diagnostic" id="diagnostic">
+      <div class="diagnostic-eyebrow">Diagnóstico personalizado</div>
+      <h2 class="diagnostic-title" id="diagnosticTitle">Completa tus saldos para ver tu diagnóstico</h2>
+      <div class="diagnostic-message" id="diagnosticMessage">
+        Llena los saldos actuales de cada cuenta para recibir un análisis personalizado de tu arquitectura financiera y los siguientes pasos recomendados.
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="cta-eyebrow">Siguiente paso</div>
+      <h2>¿Quieres optimizar <em>de verdad</em><br>tu dinero?</h2>
+      <p>
+        En una asesoría 1 a 1 te ayudo a:<br>
+        — Maximizar el ahorro de impuestos<br>
+        — Empezar a invertir o diversificar si ya empezaste<br>
+        — Construir un plan claro a 5, 10 y 20 años
+      </p>
+      <a href="https://calendly.com/abba-asesoria/agenda-tu-sesion-de-planificacion-financiera-clon" target="_blank" rel="noopener" class="cta-btn">Agenda tu asesoría</a>
+    </section>
+
+  </div>
+
+  <footer>
+    Hecho con cuidado · Tus datos nunca salen de este navegador<br>
+    © 2026 — Calculadora de Arquitectura Financiera
+  </footer>
+
+</div>
+
+<script>
+  // Formato pesos colombianos
+  const fmt = (n) => {
+    if (!n || isNaN(n)) return '$0';
+    return '$' + Math.round(n).toLocaleString('es-CO');
+  };
+
+  // Lee el valor numérico de un input que tiene separadores de miles
+  const parseMoney = (id) => {
+    const val = document.getElementById(id).value.replace(/\./g, '').replace(/,/g, '');
+    return parseFloat(val) || 0;
+  };
+
+  // Formatea con separadores de miles mientras se escribe (formato colombiano: 1.000.000)
+  function formatearInput(input) {
+    // Guardar posición del cursor
+    const valorAnterior = input.value;
+    const cursorPos = input.selectionStart;
+
+    // Limpiar todo lo que no sea dígito
+    let valor = input.value.replace(/\D/g, '');
+
+    if (valor === '') {
+      input.value = '';
+      return;
+    }
+
+    // Quitar ceros a la izquierda
+    valor = valor.replace(/^0+/, '') || '0';
+
+    // Formatear con puntos como separador de miles
+    const formateado = parseInt(valor, 10).toLocaleString('es-CO');
+    input.value = formateado;
+
+    // Reposicionar cursor (compensa la diferencia de longitud)
+    const diff = formateado.length - valorAnterior.length;
+    const nuevaPos = Math.max(0, cursorPos + diff);
+    input.setSelectionRange(nuevaPos, nuevaPos);
+  }
+
+  // Aplicar formateo a todos los inputs marcados con data-money
+  document.querySelectorAll('input[data-money="true"]').forEach(input => {
+    input.addEventListener('input', (e) => {
+      formatearInput(e.target);
+      // Si es un saldo de cuenta, re-evaluar
+      if (e.target.id.startsWith('saldo')) {
+        evaluarCuentas();
+      }
+    });
+  });
+
+  let datos = null;
+
+  function calcular() {
+    const ingreso = parseMoney('ingreso');
+    const gastos = parseMoney('gastos');
+    const edad = parseInt(document.getElementById('edad').value) || 30;
+
+    if (ingreso <= 0 || gastos <= 0) {
+      alert('Por favor ingresa tu ingreso y gastos mensuales para calcular tu arquitectura.');
+      return;
+    }
+
+    const capacidadAhorro = ingreso - gastos;
+    const tasaAhorro = (capacidadAhorro / ingreso) * 100;
+
+    // Objetivos por cuenta
+    const objOperativa = gastos * 1.5; // 1.5 meses promedio
+    const objEmergencia = gastos * 4.5; // 4.5 meses promedio (3-6)
+
+    // Aporte tributario sugerido: 15-25% del ingreso (límite legal 30%)
+    const objTributariaMensual = capacidadAhorro > 0
+      ? Math.min(capacidadAhorro * 0.4, ingreso * 0.25)
+      : 0;
+
+    // Inversión: lo que quede después de cubrir lo anterior
+    const objInversionMensual = Math.max(capacidadAhorro - objTributariaMensual, 0);
+
+    datos = {
+      ingreso, gastos, edad,
+      capacidadAhorro, tasaAhorro,
+      objOperativa, objEmergencia,
+      objTributariaMensual, objInversionMensual
+    };
+
+    // Renderizar
+    document.getElementById('capacidadAhorro').textContent = fmt(capacidadAhorro);
+    document.getElementById('capacidadAhorro').classList.toggle('warn', capacidadAhorro <= 0);
+    document.getElementById('tasaAhorro').textContent = tasaAhorro.toFixed(0) + '%';
+    document.getElementById('tasaAhorro').classList.toggle('warn', tasaAhorro < 10);
+
+    document.getElementById('objOperativa').textContent = fmt(objOperativa);
+    document.getElementById('objEmergencia').textContent = fmt(objEmergencia);
+    document.getElementById('objTributaria').textContent = fmt(objTributariaMensual);
+    document.getElementById('objInversion').textContent = fmt(objInversionMensual);
+
+    document.getElementById('results').classList.add('visible');
+
+    setTimeout(() => {
+      evaluarCuentas();
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function evaluarCuenta(saldoActual, objetivo, tipo, esAporteMensual = false) {
+    const status = { class: 'empty', text: 'Ingresa tu saldo' };
+
+    if (saldoActual === 0 || isNaN(saldoActual)) return status;
+
+    const ratio = saldoActual / objetivo;
+
+    if (esAporteMensual) {
+      // Para cuentas de aporte mensual (tributaria, inversión)
+      if (ratio >= 0.9) {
+        return { class: 'good', text: '✓ Estás aportando bien' };
+      } else if (ratio >= 0.5) {
+        return { class: 'warn', text: 'Puedes aumentar el aporte' };
+      } else if (ratio > 0) {
+        return { class: 'bad', text: 'Aporte muy por debajo' };
+      }
+    } else {
+      // Para saldos acumulados (operativa, emergencia)
+      if (ratio >= 0.9 && ratio <= 1.5) {
+        return { class: 'good', text: '✓ Bien balanceado' };
+      } else if (ratio > 1.5) {
+        return { class: 'over', text: 'Sobre-ahorrando, podrías invertir' };
+      } else if (ratio >= 0.5) {
+        return { class: 'warn', text: 'Cerca del objetivo' };
+      } else {
+        return { class: 'bad', text: 'Por debajo del objetivo' };
+      }
+    }
+    return status;
+  }
+
+  function aplicarStatus(elementId, status) {
+    const el = document.getElementById(elementId);
+    el.className = 'status ' + status.class;
+    el.querySelector('.status-text').textContent = status.text;
+  }
+
+  function evaluarCuentas() {
+    if (!datos) return;
+
+    const saldoOp = parseMoney('saldoOperativa');
+    const saldoEm = parseMoney('saldoEmergencia');
+    const saldoTr = parseMoney('saldoTributaria');
+    const saldoIn = parseMoney('saldoInversion');
+
+    const statusOp = evaluarCuenta(saldoOp, datos.objOperativa, 'operativa', false);
+    const statusEm = evaluarCuenta(saldoEm, datos.objEmergencia, 'emergencia', false);
+    const statusTr = evaluarCuenta(saldoTr, datos.objTributariaMensual, 'tributaria', true);
+    const statusIn = saldoIn > 0
+      ? { class: 'good', text: '✓ Ya estás invirtiendo' }
+      : { class: 'bad', text: 'Aún no has empezado' };
+
+    aplicarStatus('statusOperativa', statusOp);
+    aplicarStatus('statusEmergencia', statusEm);
+    aplicarStatus('statusTributaria', statusTr);
+    aplicarStatus('statusInversion', statusIn);
+
+    // Total
+    const totalActual = saldoOp + saldoEm + saldoIn;
+    const totalObj = datos.objOperativa + datos.objEmergencia;
+    document.getElementById('totalObjetivo').textContent = fmt(totalObj);
+    document.getElementById('totalActual').textContent = fmt(totalActual);
+
+    // Diagnóstico
+    generarDiagnostico({
+      saldoOp, saldoEm, saldoTr, saldoIn,
+      statusOp, statusEm, statusTr, statusIn
+    });
+  }
+
+  function generarDiagnostico(s) {
+    const recomendaciones = [];
+    let titulo = '';
+
+    // Casos críticos primero
+    if (s.statusOp.class === 'bad' || s.statusOp.class === 'empty') {
+      recomendaciones.push('Tu cuenta operativa está corta. Prioriza llegar a 1-2 meses de gastos antes que cualquier otra cosa.');
+    }
+
+    if (s.statusEm.class === 'bad' || s.saldoEm === 0) {
+      recomendaciones.push('Te falta fondo de emergencia. Sin esto, cualquier imprevisto te obligaría a endeudarte o liquidar inversiones.');
+    } else if (s.statusEm.class === 'over') {
+      recomendaciones.push('Tienes más fondo de emergencia del necesario. Ese exceso podría estar generando rentabilidad real en inversiones.');
+    }
+
+    if (s.statusTr.class === 'bad' || s.saldoTr === 0) {
+      recomendaciones.push('No estás aprovechando el beneficio tributario de pensión voluntaria y AFC. Estás dejando dinero sobre la mesa cada año en impuestos.');
+    } else if (s.statusTr.class === 'warn') {
+      recomendaciones.push('Aportas a vehículos tributarios pero por debajo del óptimo. Hay margen para reducir más tu impuesto de renta.');
+    }
+
+    if (s.saldoIn === 0) {
+      recomendaciones.push('Aún no has empezado a invertir. Cada año sin invertir es interés compuesto que pierdes para siempre.');
+    } else if (s.statusOp.class === 'good' && s.statusEm.class === 'good' && s.saldoIn > 0) {
+      recomendaciones.push('Ya tienes bases sólidas e inversiones activas. El siguiente paso es diversificar y optimizar (renta variable, dólares, ETFs internacionales).');
+    }
+
+    // Definir título según situación
+    const cuentasOk = [s.statusOp.class === 'good', s.statusEm.class === 'good', s.statusTr.class === 'good' || s.statusTr.class === 'over', s.saldoIn > 0].filter(x => x).length;
+
+    if (cuentasOk === 4) {
+      titulo = 'Tu arquitectura está bien armada. El siguiente nivel es optimización fina.';
+    } else if (cuentasOk >= 2) {
+      titulo = 'Tienes una base, pero hay piezas clave por ajustar.';
+    } else if (cuentasOk === 1) {
+      titulo = 'Estás empezando. Lo importante es ordenar las prioridades correctamente.';
+    } else {
+      titulo = 'Es momento de poner en orden tu arquitectura financiera desde la base.';
+    }
+
+    document.getElementById('diagnosticTitle').textContent = titulo;
+
+    if (recomendaciones.length === 0) {
+      document.getElementById('diagnosticMessage').innerHTML = 'Completa los saldos de tus cuentas para recibir un análisis personalizado.';
+    } else {
+      document.getElementById('diagnosticMessage').innerHTML =
+        '<ul>' + recomendaciones.map(r => `<li>${r}</li>`).join('') + '</ul>';
+    }
+  }
+
+  // Permitir Enter para calcular
+  document.querySelectorAll('#ingreso, #gastos, #edad').forEach(input => {
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') calcular();
+    });
+  });
+</script>
+
+</body>
+</html>
